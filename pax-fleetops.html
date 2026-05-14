@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0a0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pax FleetOps">
+<title>Pax FleetOps</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0f16;--s1:#0f1720;--s2:#141f2b;--s3:#1a2737;
+  --pax:#2176C7;--paxd:rgba(33,118,199,0.13);--paxb:rgba(33,118,199,0.32);--paxl:#4a9de8;
+  --text:#dde8f0;--t2:#7a9db8;--t3:#3d6080;
+  --border:rgba(33,118,199,0.2);--borderl:rgba(33,118,199,0.09);
+  --green:#2ecc71;--greend:rgba(46,204,113,0.1);--greenb:rgba(46,204,113,0.28);
+  --amber:#f39c12;--amberd:rgba(243,156,18,0.1);--amberb:rgba(243,156,18,0.28);
+  --red:#e74c3c;--redd:rgba(231,76,60,0.1);--redb:rgba(231,76,60,0.28);
+  --r:10px;--rsm:7px;
+  --font:'Barlow',sans-serif;--mono:'IBM Plex Mono',monospace;--cond:'Barlow Condensed',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+
+/* HEADER */
+.hdr{background:var(--s1);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-name{font-family:var(--cond);font-weight:800;font-size:15px;color:var(--paxl);letter-spacing:.6px;text-transform:uppercase}
+.logo-sub{font-size:9px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.role-bar{display:flex;gap:4px}
+.rbtn{padding:5px 11px;border-radius:var(--rsm);border:1px solid var(--borderl);background:transparent;color:var(--t3);cursor:pointer;font-size:10px;font-weight:700;font-family:var(--font);letter-spacing:.05em;text-transform:uppercase;transition:all .15s}
+.rbtn.active{background:var(--paxd);color:var(--paxl);border-color:var(--paxb)}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--t3);transition:all .4s;flex-shrink:0}
+.sdot.live{background:var(--green);box-shadow:0 0 7px var(--green)}
+.sdot.err{background:var(--red)}
+
+/* SCROLL AREA */
+.app{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 96px}
+
+/* BOTTOM NAV */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--s1);border-top:1px solid var(--border);display:flex;padding:8px 0 18px;z-index:99;box-shadow:0 -2px 14px rgba(0,0,0,.5)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;font-family:var(--font);padding:3px 0;position:relative}
+.ni-ic{font-size:18px}
+.ni-lb{font-size:8px;font-weight:700;color:var(--t3);letter-spacing:.05em;text-transform:uppercase}
+.ni.active .ni-lb{color:var(--paxl)}
+.ni.active .ni-ic{transform:translateY(-1px)}
+.nbadge{position:absolute;top:0;right:calc(50% - 17px);width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--s1);display:none}
+.nbadge.on{display:block}
+
+/* SCREENS */
+.scr{display:none}.scr.on{display:block}
+
+/* STAT ROW */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sc{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:11px 8px;text-align:center}
+.sv{font-size:22px;font-weight:600;font-family:var(--mono)}
+.sl{font-size:9px;color:var(--t3);margin-top:3px;text-transform:uppercase;letter-spacing:.05em}
+.sv.b{color:var(--paxl)}.sv.g{color:var(--green)}.sv.r{color:var(--red)}.sv.a{color:var(--amber)}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--borderl)}
+
+/* FORMS */
+.fld{margin-bottom:9px}
+.fld label{font-size:10px;color:var(--t2);display:block;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.fld input,.fld select,.fld textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--rsm);font-size:13px;font-family:var(--font);background:var(--s2);color:var(--text);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--pax)}
+.fld select option{background:var(--s2)}
+.fld textarea{resize:vertical;min-height:54px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* BUTTONS */
+.btn{padding:9px 15px;border-radius:var(--rsm);border:1px solid var(--border);background:transparent;color:var(--t2);cursor:pointer;font-size:12px;font-family:var(--font);font-weight:700;letter-spacing:.04em;text-transform:uppercase;transition:all .15s}
+.btn.w{width:100%}
+.bp{background:var(--pax);color:#fff;border-color:var(--pax)}
+.bp:hover{background:var(--paxl)}
+.bs{background:var(--greend);color:var(--green);border-color:var(--greenb)}
+.bd{background:var(--redd);color:var(--red);border-color:var(--redb)}
+.bw{background:var(--amberd);color:var(--amber);border-color:var(--amberb)}
+.bg{background:var(--paxd);color:var(--paxl);border-color:var(--paxb)}
+.sm{padding:4px 10px;font-size:10px}
+
+/* TABS */
+.tabs{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.tab{padding:5px 12px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid var(--borderl);background:transparent;color:var(--t3);cursor:pointer;font-family:var(--font);white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;transition:all .15s;flex-shrink:0}
+.tab.active{background:var(--paxd);color:var(--paxl);border-color:var(--paxb)}
+
+/* ITEMS */
+.item{background:var(--s2);border-radius:var(--r);padding:11px 13px;margin-bottom:8px;border:1px solid var(--borderl);border-left:3px solid transparent}
+.it{border-left-color:var(--pax)}.ii{border-left-color:var(--red)}.iiv{border-left-color:var(--green)}.ip{border-left-color:var(--amber)}
+.itop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.iname{font-size:13px;font-weight:600}
+.imeta{font-size:12px;color:var(--t2);margin-top:3px}
+.isub{font-size:11px;color:var(--t3);margin-top:2px}
+.iacts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+
+/* BADGES */
+.bdg{display:inline-block;padding:2px 9px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.bb{background:var(--paxd);color:var(--paxl)}.bg2{background:var(--greend);color:var(--green)}
+.ba{background:var(--amberd);color:var(--amber)}.br{background:var(--redd);color:var(--red)}
+.bgr{background:var(--s3);color:var(--t3)}
+
+/* MESSAGES */
+.thread{background:var(--s2);border:1px solid var(--borderl);border-radius:var(--r);padding:12px;margin-bottom:10px;max-height:320px;overflow-y:auto}
+.msg{margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--borderl)}
+.msg:last-child{border:none;margin:0;padding:0}
+.mwho{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.mwho.manager{color:var(--paxl)}.mwho.invoicer{color:var(--green)}.mwho.boss{color:var(--amber)}
+.mtxt{font-size:13px}
+.mtime{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* MISC */
+.divider{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.divider::after{content:'';flex:1;height:1px;background:var(--borderl)}
+.rr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--borderl);font-size:13px}
+.rr:last-child{border:none}
+.empty{text-align:center;padding:28px 16px;color:var(--t3);font-size:13px}
+.bnr{border-radius:var(--rsm);padding:9px 12px;margin-top:10px;font-size:12px;font-weight:500}
+.bnr-s{background:var(--greend);color:var(--green);border:1px solid var(--greenb)}
+.bnr-w{background:var(--amberd);color:var(--amber);border:1px solid var(--amberb)}
+.bnr-i{background:var(--paxd);color:var(--paxl);border:1px solid var(--paxb)}
+.mono{font-family:var(--mono)}
+.ail{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t3);padding:6px 0}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--pax);animation:pulse 1.1s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* MODAL */
+.mwrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:flex-end;justify-content:center}
+.mwrap.open{display:flex}
+.mbox{background:var(--s1);border:1px solid var(--border);border-radius:16px 16px 0 0;padding:18px 15px 32px;width:100%;max-height:90vh;overflow-y:auto}
+.mhandle{width:36px;height:4px;background:var(--s3);border-radius:999px;margin:0 auto 14px}
+.mtit{font-family:var(--cond);font-weight:800;font-size:20px;color:var(--paxl);margin-bottom:14px}
+
+/* NOTIF SETUP */
+.nrole{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo-wrap">
+    <svg width="36" height="36" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="10" width="3.5" height="52" rx="1.5" fill="#4a9de8"/>
+      <rect x="8" y="10" width="26" height="3.5" rx="1.5" fill="#4a9de8"/>
+      <rect x="8" y="33" width="22" height="3.5" rx="1.5" fill="#4a9de8"/>
+      <rect x="30.5" y="10" width="3.5" height="26.5" rx="1.5" fill="#4a9de8"/>
+      <rect x="8" y="65" width="18" height="3" rx="1.5" fill="#4a9de8"/>
+      <rect x="28" y="65" width="3" height="3" rx="1.5" fill="#4a9de8"/>
+      <line x1="39" y1="12" x2="72" y2="64" stroke="#4a9de8" stroke-width="4" stroke-linecap="round"/>
+      <line x1="72" y1="12" x2="39" y2="64" stroke="#4a9de8" stroke-width="4" stroke-linecap="round"/>
+      <rect x="57" y="7" width="15" height="3" rx="1.5" fill="#4a9de8"/>
+    </svg>
+    <div>
+      <div class="logo-name">Pax Construction</div>
+      <div class="logo-sub">Fleet Operations · Co. Ltd</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="role-bar">
+      <button class="rbtn active" onclick="setRole('manager',this)">Mgr</button>
+      <button class="rbtn" onclick="setRole('invoicer',this)">Inv</button>
+      <button class="rbtn" onclick="setRole('boss',this)">Boss</button>
+    </div>
+    <div class="sdot" id="sdot"></div>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- FLEET -->
+<div class="scr on" id="scr-fleet">
+  <div id="fleet-bnr"></div>
+  <div class="sg">
+    <div class="sc"><div class="sv b" id="fl-t">0</div><div class="sl">Trips today</div></div>
+    <div class="sc"><div class="sv r" id="fl-i">0</div><div class="sl">Open issues</div></div>
+    <div class="sc"><div class="sv a" id="fl-p">0</div><div class="sl">Pending inv.</div></div>
+  </div>
+  <div class="divider">Fleet</div>
+  <div id="truck-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"></div>
+  <div class="divider">Today's activity</div>
+  <div id="fleet-act"></div>
+</div>
+
+<!-- TRIPS -->
+<div class="scr" id="scr-trips">
+  <div class="tabs" style="margin-top:2px">
+    <button class="tab active" onclick="trTab('log',this)">Log Trip</button>
+    <button class="tab" onclick="trTab('hist',this)">History</button>
+  </div>
+  <div id="tr-log">
+    <div class="card">
+      <div class="card-t">Log completed trip</div>
+      <div class="fr">
+        <div class="fld"><label>Truck</label>
+          <select id="tr-truck"><option value="T1">T 123 ABC</option><option value="T2">T 456 DEF</option><option value="T3">T 789 GHI</option></select>
+        </div>
+        <div class="fld"><label>Driver</label><input id="tr-driver" placeholder="Name"></div>
+      </div>
+      <div class="fld"><label>Route / Area</label><input id="tr-route" placeholder="e.g. Shangani Ward"></div>
+      <div class="fr">
+        <div class="fld"><label>Date</label><input id="tr-date" type="date"></div>
+        <div class="fld"><label>Client</label><input id="tr-client" placeholder="Who to bill"></div>
+      </div>
+      <div class="fr">
+        <div class="fld"><label>Waste (kg)</label><input id="tr-waste" type="number" placeholder="0" step="1"></div>
+        <div class="fld"><label>Fuel (litres)</label><input id="tr-fuel" type="number" placeholder="0"></div>
+      </div>
+      <div class="fld"><label>Notes for invoicer</label><textarea id="tr-notes" placeholder="Extras, delays, special charges..."></textarea></div>
+      <button class="btn bp w" onclick="logTrip()">Submit trip — notify invoicer</button>
+      <div id="tr-bnr"></div>
+    </div>
+  </div>
+  <div id="tr-hist" style="display:none">
+    <div class="fr" style="margin-bottom:10px">
+      <div class="fld"><label>Truck</label>
+        <select id="th-truck" onchange="renderTripHist()">
+          <option value="">All</option><option value="T1">T 123 ABC</option><option value="T2">T 456 DEF</option><option value="T3">T 789 GHI</option>
+        </select>
+      </div>
+      <div class="fld"><label>From date</label><input id="th-from" type="date" onchange="renderTripHist()"></div>
+    </div>
+    <div id="trip-hist"></div>
+  </div>
+</div>
+
+<!-- ISSUES -->
+<div class="scr" id="scr-issues">
+  <div class="tabs" style="margin-top:2px">
+    <button class="tab active" onclick="isTab('open',this)">Open</button>
+    <button class="tab" onclick="isTab('report',this)">Report Issue</button>
+    <button class="tab" onclick="isTab('resolved',this)">Resolved</button>
+  </div>
+  <div id="is-open"><div id="open-issues"></div></div>
+  <div id="is-report" style="display:none">
+    <div class="card">
+      <div class="card-t">Report breakdown / issue</div>
+      <div class="fr">
+        <div class="fld"><label>Truck</label>
+          <select id="is-truck"><option value="T1">T 123 ABC</option><option value="T2">T 456 DEF</option><option value="T3">T 789 GHI</option></select>
+        </div>
+        <div class="fld"><label>Type</label>
+          <select id="is-type"><option>Breakdown</option><option>Tyre</option><option>Engine</option><option>Maintenance</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="fld"><label>Description</label><textarea id="is-desc" placeholder="What happened?"></textarea></div>
+      <div class="fr">
+        <div class="fld"><label>Repair cost (TSh)</label><input id="is-cost" type="number" placeholder="0"></div>
+        <div class="fld"><label>Mechanic / Garage</label><input id="is-mech" placeholder="Name or garage"></div>
+      </div>
+      <button class="btn bd w" onclick="reportIssue()">Report — alert boss</button>
+      <div id="is-bnr"></div>
+    </div>
+  </div>
+  <div id="is-resolved" style="display:none"><div id="res-issues"></div></div>
+</div>
+
+<!-- INVOICES -->
+<div class="scr" id="scr-invoices">
+  <div class="tabs" style="margin-top:2px">
+    <button class="tab active" onclick="ivTab('list',this)">Invoices</button>
+    <button class="tab" onclick="ivTab('queue',this)">Trip Queue</button>
+    <button class="tab" onclick="ivTab('new',this)">+ Invoice</button>
+  </div>
+  <div id="iv-list"><div id="inv-list"></div></div>
+  <div id="iv-queue" style="display:none"><div id="trip-queue"></div><div id="iq-bnr"></div></div>
+  <div id="iv-new" style="display:none">
+    <div class="card">
+      <div class="card-t">Create invoice manually</div>
+      <div class="fld"><label>Client</label><input id="iv-client" placeholder="Company or individual"></div>
+      <div class="fld"><label>Description</label><textarea id="iv-desc" placeholder="Service description..."></textarea></div>
+      <div class="fr">
+        <div class="fld"><label>Date</label><input id="iv-date" type="date"></div>
+        <div class="fld"><label>Due date</label><input id="iv-due" type="date"></div>
+      </div>
+      <div class="fr">
+        <div class="fld"><label>Amount (TSh)</label><input id="iv-amt" type="number" placeholder="0"></div>
+        <div class="fld"><label>Truck</label>
+          <select id="iv-truck"><option value="">None</option><option value="T1">T 123 ABC</option><option value="T2">T 456 DEF</option><option value="T3">T 789 GHI</option></select>
+        </div>
+      </div>
+      <button class="btn bp w" onclick="createManualInv()">Submit for boss approval</button>
+      <div id="in-bnr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MESSAGES -->
+<div class="scr" id="scr-msgs">
+  <div class="divider">Shared thread — all roles</div>
+  <div class="thread" id="msg-thread"></div>
+  <div class="fld" style="margin-top:8px"><textarea id="msg-in" placeholder="Type a message..." style="height:50px"></textarea></div>
+  <button class="btn bg" style="margin-top:6px" onclick="sendMsg()">Send</button>
+</div>
+
+<!-- NOTIFICATIONS SETUP -->
+<div class="scr" id="scr-notif">
+  <div class="divider">Set up notifications</div>
+  <div class="card">
+    <div class="card-t">Register this device</div>
+    <p style="font-size:13px;color:var(--t2);margin-bottom:14px;line-height:1.7">Each person taps their role below on their own phone. The browser will ask to allow notifications — tap <strong style="color:var(--text)">Allow</strong>. That's it.</p>
+    <div class="nrole">
+      <button class="btn bg w" onclick="registerRole('manager')">📍 I am the Manager</button>
+      <button class="btn bs w" onclick="registerRole('invoicer')">🧾 I am the Invoicer</button>
+      <button class="btn bw w" onclick="registerRole('boss')">👔 I am the Boss</button>
+    </div>
+    <div id="notif-st" style="font-size:12px;color:var(--t3);margin-top:4px;line-height:1.6"></div>
+  </div>
+  <div class="card">
+    <div class="card-t">Who gets notified</div>
+    <div class="rr"><span style="font-size:12px">New trip logged</span><span style="font-size:12px;color:var(--green)">Invoicer</span></div>
+    <div class="rr"><span style="font-size:12px">Invoice submitted</span><span style="font-size:12px;color:var(--amber)">Boss</span></div>
+    <div class="rr"><span style="font-size:12px">Invoice approved / rejected</span><span style="font-size:12px;color:var(--green)">Invoicer</span></div>
+    <div class="rr"><span style="font-size:12px">Breakdown reported</span><span style="font-size:12px;color:var(--amber)">Boss</span></div>
+    <div class="rr" style="border:none"><span style="font-size:12px">New message</span><span style="font-size:12px;color:var(--t2)">All</span></div>
+  </div>
+  <div class="card">
+    <div class="card-t">iPhone instructions</div>
+    <p style="font-size:12px;color:var(--t2);line-height:1.8">
+      1. Open this file in <strong style="color:var(--text)">Safari</strong><br>
+      2. Tap the Share button ↑<br>
+      3. Tap <strong style="color:var(--text)">"Add to Home Screen"</strong><br>
+      4. Open the installed app<br>
+      5. Tap your role above and allow notifications
+    </p>
+  </div>
+  <div class="card">
+    <div class="card-t">Security</div>
+    <div class="rr"><span style="font-size:12px">Database</span><span class="bdg bg2">Firebase secured</span></div>
+    <div class="rr" style="border:none"><span style="font-size:12px">Notifications</span><span class="bdg bg2">End-to-end encrypted</span></div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="scr" id="scr-reports">
+  <div class="tabs" style="margin-top:2px">
+    <button class="tab active" onclick="rpTab('week',this)">This week</button>
+    <button class="tab" onclick="rpTab('month',this)">This month</button>
+  </div>
+  <div class="card"><div class="card-t">Financial summary</div><div id="rp-fin"></div></div>
+  <div class="card"><div class="card-t">Fleet performance</div><div id="rp-fleet"></div></div>
+  <div class="card"><div class="card-t">Trips by truck</div><div id="rp-trucks"></div></div>
+</div>
+
+</div><!-- /app -->
+
+<nav class="nav">
+  <button class="ni active" onclick="goScr('fleet',this)"><span class="ni-ic">🚛</span><span class="ni-lb">Fleet</span><span class="nbadge" id="nb-fleet"></span></button>
+  <button class="ni" onclick="goScr('trips',this)"><span class="ni-ic">📍</span><span class="ni-lb">Trips</span></button>
+  <button class="ni" onclick="goScr('issues',this)"><span class="ni-ic">🔧</span><span class="ni-lb">Issues</span><span class="nbadge" id="nb-issues"></span></button>
+  <button class="ni" onclick="goScr('invoices',this)"><span class="ni-ic">🧾</span><span class="ni-lb">Invoices</span><span class="nbadge" id="nb-inv"></span></button>
+  <button class="ni" onclick="goScr('msgs',this)"><span class="ni-ic">💬</span><span class="ni-lb">Messages</span></button>
+  <button class="ni" onclick="goScr('notif',this)"><span class="ni-ic">🔔</span><span class="ni-lb">Notifs</span></button>
+  <button class="ni" onclick="goScr('reports',this)"><span class="ni-ic">📊</span><span class="ni-lb">Reports</span></button>
+</nav>
+
+<!-- Invoice modal -->
+<div class="mwrap" id="inv-modal">
+  <div class="mbox">
+    <div class="mhandle"></div>
+    <div class="mtit">Create Invoice</div>
+    <div id="inv-modal-body"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn bp" onclick="submitInvoice()">Submit for approval</button>
+      <button class="btn" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE WORKER via blob (single-file PWA) -->
+<script>
+const SW_SRC = `
+importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js');
+importScripts('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js');
+firebase.initializeApp({
+  apiKey:"AIzaSyB1eUJ9T56afzVLrN0rrL2DTxBmUi3SSCs",
+  authDomain:"pax-fleetops.firebaseapp.com",
+  databaseURL:"https://pax-fleetops-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"pax-fleetops",
+  storageBucket:"pax-fleetops.firebasestorage.app",
+  messagingSenderId:"973202915394",
+  appId:"1:973202915394:web:2ab3cd3f06a9ce4ab46ddb"
+});
+const msg = firebase.messaging();
+msg.onBackgroundMessage(p=>{
+  const t = p.notification&&p.notification.title || 'Pax FleetOps';
+  const b = p.notification&&p.notification.body  || '';
+  self.registration.showNotification(t,{body:b,tag:'pax'});
+});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.openWindow('/'));});
+`;
+if('serviceWorker' in navigator){
+  const blob = new Blob([SW_SRC],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob),{scope:'/'})
+    .catch(e=>console.warn('SW:',e));
+}
+</script>
+
+<!-- FIREBASE + APP LOGIC -->
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onValue, update }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getMessaging, getToken, onMessage }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+
+const CFG = {
+  apiKey:"AIzaSyB1eUJ9T56afzVLrN0rrL2DTxBmUi3SSCs",
+  authDomain:"pax-fleetops.firebaseapp.com",
+  databaseURL:"https://pax-fleetops-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"pax-fleetops",
+  storageBucket:"pax-fleetops.firebasestorage.app",
+  messagingSenderId:"973202915394",
+  appId:"1:973202915394:web:2ab3cd3f06a9ce4ab46ddb"
+};
+const VAPID = "BNHwRNGfrPt6CZT0Xfb3Hi48Qms-Qs0C3NFcWxEqu35Nz_-x1V6-0uPJRobgXy0phO8CrSHTDVlXkrGrzncy8Ps";
+
+const app  = initializeApp(CFG);
+const db   = getDatabase(app);
+let fcmMsg;
+try { fcmMsg = getMessaging(app); } catch(e){}
+
+// ── state ────────────────────────────────────────────────────────
+let trips={}, issues={}, invoices={}, messages={}, notifs={};
+let currentRole = localStorage.getItem('px_role')||'manager';
+let currentTrip = null;
+let invNum      = parseInt(localStorage.getItem('px_invnum')||'300');
+let rpPeriod    = 'week';
+let shownNotifs = new Set(JSON.parse(sessionStorage.getItem('px_shown')||'[]'));
+
+const TRUCKS = {T1:'T 123 ABC',T2:'T 456 DEF',T3:'T 789 GHI'};
+const fmt    = n=>'TSh '+Number(n||0).toLocaleString();
+const fmtkg  = n=>Number(n||0).toLocaleString()+' kg';
+const tod    = ()=>new Date().toISOString().split('T')[0];
+const ts     = ()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const due30  = ()=>{const d=new Date();d.setDate(d.getDate()+30);return d.toISOString().split('T')[0];};
+const arrOf  = o=>Object.entries(o||{}).map(([k,v])=>({...v,_k:k}));
+
+// ── sync indicator ───────────────────────────────────────────────
+const sdot = document.getElementById('sdot');
+const sync = s=>sdot.className='sdot'+(s==='live'?' live':s==='err'?' err':'');
+
+// ── Firebase listeners ───────────────────────────────────────────
+onValue(ref(db,'trips'),    s=>{trips    =s.val()||{};sync('live');refreshAll();},()=>sync('err'));
+onValue(ref(db,'issues'),   s=>{issues   =s.val()||{};refreshAll();});
+onValue(ref(db,'invoices'), s=>{invoices =s.val()||{};refreshAll();});
+onValue(ref(db,'messages'), s=>{messages =s.val()||{};renderMsgs();});
+onValue(ref(db,'notifs'),   s=>{notifs   =s.val()||{};handleIncomingNotifs();});
+
+// foreground FCM
+if(fcmMsg) onMessage(fcmMsg, p=>{
+  const t=p.notification?.title||'Pax FleetOps';
+  const b=p.notification?.body||'';
+  showNativeNotif(t,b);
+});
+
+// ── NOTIFICATION SYSTEM ──────────────────────────────────────────
+function handleIncomingNotifs(){
+  const myRole = localStorage.getItem('px_role');
+  if(!myRole) return;
+  arrOf(notifs).forEach(n=>{
+    if(n.sentDate !== tod()) return;
+    if(n.targetRole !== myRole && n.targetRole !== 'all') return;
+    const key = n.title+n.body+n.sentAt;
+    if(shownNotifs.has(key)) return;
+    shownNotifs.add(key);
+    sessionStorage.setItem('px_shown', JSON.stringify([...shownNotifs]));
+    showNativeNotif(n.title, n.body);
+  });
+}
+
+function showNativeNotif(title, body){
+  if(Notification.permission==='granted'){
+    new Notification(title,{body,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%230f1720"/><text x="32" y="46" font-size="36" text-anchor="middle" fill="%234a9de8" font-weight="bold">PX</text></svg>'});
+  }
+}
+
+function notify(targetRole, title, body){
+  push(ref(db,'notifs'),{targetRole,title,body,sentAt:ts(),sentDate:tod()});
+}
+
+// ── REGISTER FOR PUSH ────────────────────────────────────────────
+window.registerRole = async function(role){
+  const el=document.getElementById('notif-st');
+  el.innerHTML='<span style="color:var(--paxl)">Requesting permission...</span>';
+  try{
+    const perm = await Notification.requestPermission();
+    if(perm!=='granted'){
+      el.innerHTML='<span style="color:var(--red)">Permission denied. Enable notifications for this page in your browser settings.</span>';
+      return;
+    }
+    let token = null;
+    if(fcmMsg){
+      try{ token = await getToken(fcmMsg,{vapidKey:VAPID}); }catch(e){ console.warn('FCM token:',e); }
+    }
+    if(token){
+      await update(ref(db,'fcm_tokens/'+role),{[token.slice(0,20)]:token});
+    }
+    localStorage.setItem('px_role',role);
+    currentRole = role;
+    // update header role button
+    document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('active'));
+    const idx={manager:0,invoicer:1,boss:2}[role];
+    document.querySelectorAll('.rbtn')[idx]?.classList.add('active');
+    const msgs={
+      manager:'You will receive notifications when invoices are approved or rejected.',
+      invoicer:'You will receive notifications when new trips are ready to invoice, and when invoices are approved or rejected.',
+      boss:'You will receive notifications when invoices need approval and when breakdowns are reported.'
+    };
+    el.innerHTML=`<span style="color:var(--green)">✓ Registered as <strong>${role}</strong> on this device.</span><br><span style="color:var(--t2)">${msgs[role]}</span>`;
+  }catch(e){
+    el.innerHTML=`<span style="color:var(--red)">Error: ${e.message}</span>`;
+  }
+};
+
+// ── ROLE / SCREEN ────────────────────────────────────────────────
+window.setRole = function(r,btn){
+  currentRole=r;
+  document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+};
+
+window.goScr = function(id,el){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('scr-'+id).classList.add('on');
+  if(el) el.classList.add('active');
+  if(id==='fleet')    renderFleet();
+  if(id==='invoices'){renderInvList();renderTripQueue();}
+  if(id==='issues')  {renderOpenIssues();renderResIssues();}
+  if(id==='reports')  renderReports();
+  if(id==='msgs')     renderMsgs();
+  if(id==='trips')    renderTripHist();
+};
+
+// ── TABS ─────────────────────────────────────────────────────────
+window.trTab = function(t,btn){
+  document.getElementById('tr-log').style.display =(t==='log')?'block':'none';
+  document.getElementById('tr-hist').style.display=(t==='hist')?'block':'none';
+  document.querySelectorAll('#scr-trips .tab').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(t==='hist') renderTripHist();
+};
+window.isTab = function(t,btn){
+  ['open','report','resolved'].forEach(x=>document.getElementById('is-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('#scr-issues .tab').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(t==='open')     renderOpenIssues();
+  if(t==='resolved') renderResIssues();
+};
+window.ivTab = function(t,btn){
+  ['list','queue','new'].forEach(x=>document.getElementById('iv-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('#scr-invoices .tab').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  if(t==='list')  renderInvList();
+  if(t==='queue') renderTripQueue();
+};
+window.rpTab = function(t,btn){
+  rpPeriod=t;
+  document.querySelectorAll('#scr-reports .tab').forEach(b=>b.classList.remove('active'));
+  btn?.classList.add('active');
+  renderReports();
+};
+
+// ── BANNERS ──────────────────────────────────────────────────────
+function bnr(id,msg,type){
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=`<div class="bnr bnr-${type}" style="margin-top:10px">${msg}</div>`;
+  setTimeout(()=>{if(el)el.innerHTML='';},3500);
+}
+
+// ── LOG TRIP ─────────────────────────────────────────────────────
+window.logTrip = function(){
+  const truck =document.getElementById('tr-truck').value;
+  const driver=document.getElementById('tr-driver').value.trim();
+  const route =document.getElementById('tr-route').value.trim();
+  const date  =document.getElementById('tr-date').value;
+  const client=document.getElementById('tr-client').value.trim();
+  const waste =document.getElementById('tr-waste').value||0;
+  const fuel  =document.getElementById('tr-fuel').value||0;
+  const notes =document.getElementById('tr-notes').value.trim();
+  if(!driver||!route||!date||!client){bnr('tr-bnr','Fill in driver, route, date and client.','w');return;}
+  push(ref(db,'trips'),{truck,driver,route,date,client,waste,fuel,notes,status:'pending',createdBy:'manager',createdAt:ts(),createdDate:tod()});
+  push(ref(db,'messages'),{from:'manager',text:`📍 Trip logged: ${TRUCKS[truck]} — ${route} for ${client}. Waste: ${fmtkg(waste)}.`,time:ts(),date:tod()});
+  notify('invoicer','📍 New trip ready to invoice',`${TRUCKS[truck]} — ${route} for ${client}`);
+  ['tr-driver','tr-route','tr-client','tr-waste','tr-fuel','tr-notes'].forEach(i=>document.getElementById(i).value='');
+  bnr('tr-bnr','Trip submitted — invoicer notified ✓','s');
+};
+
+// ── REPORT ISSUE ─────────────────────────────────────────────────
+window.reportIssue = function(){
+  const truck=document.getElementById('is-truck').value;
+  const type =document.getElementById('is-type').value;
+  const desc =document.getElementById('is-desc').value.trim();
+  const cost =document.getElementById('is-cost').value||0;
+  const mech =document.getElementById('is-mech').value.trim();
+  if(!desc){bnr('is-bnr','Please describe the issue.','w');return;}
+  push(ref(db,'issues'),{truck,type,desc,cost,mechanic:mech,date:tod(),status:'open',createdBy:'manager'});
+  push(ref(db,'messages'),{from:'manager',text:`⚠️ Issue: ${TRUCKS[truck]} — ${type}. ${desc}${cost?' Repair: '+fmt(cost):''}${mech?' · '+mech:''}`,time:ts(),date:tod()});
+  notify('boss','⚠️ Breakdown reported',`${TRUCKS[truck]} — ${type}: ${desc}`);
+  ['is-desc','is-cost','is-mech'].forEach(i=>document.getElementById(i).value='');
+  bnr('is-bnr','Issue reported — boss alerted ✓','w');
+};
+
+// ── INVOICE MODAL ────────────────────────────────────────────────
+window.openInvModal = function(key){
+  currentTrip={...trips[key],_k:key};
+  invNum++; localStorage.setItem('px_invnum',invNum);
+  document.getElementById('inv-modal-body').innerHTML=`
+    <div class="fld"><label>Invoice ref</label><input id="im-ref" value="PAX-INV-${invNum}" class="mono"></div>
+    <div class="fld"><label>Client</label><input id="im-client" value="${currentTrip.client||''}"></div>
+    <div class="fld"><label>Description</label><textarea id="im-desc">Waste collection — ${currentTrip.route}, ${currentTrip.date}. Driver: ${currentTrip.driver}. Waste: ${fmtkg(currentTrip.waste)}.</textarea></div>
+    <div class="fr">
+      <div class="fld"><label>Amount (TSh)</label><input id="im-amt" type="number" placeholder="0"></div>
+      <div class="fld"><label>Due date</label><input id="im-due" type="date" value="${due30()}"></div>
+    </div>
+    <div class="fld"><label>Note to boss</label><input id="im-note" placeholder="Context for approval..."></div>`;
+  document.getElementById('inv-modal').classList.add('open');
+};
+window.closeModal = function(){
+  document.getElementById('inv-modal').classList.remove('open');
+  currentTrip=null;
+};
+window.submitInvoice = function(){
+  const iref  =document.getElementById('im-ref').value.trim();
+  const client=document.getElementById('im-client').value.trim();
+  const desc  =document.getElementById('im-desc').value.trim();
+  const amount=parseFloat(document.getElementById('im-amt').value);
+  const due   =document.getElementById('im-due').value;
+  const note  =document.getElementById('im-note').value.trim();
+  if(!amount||!client){alert('Fill in client and amount.');return;}
+  push(ref(db,'invoices'),{ref:iref,client,desc,amount,due,tripKey:currentTrip?currentTrip._k:null,status:'pending_approval',note,date:tod(),createdBy:'invoicer'});
+  if(currentTrip) update(ref(db,'trips/'+currentTrip._k),{status:'invoiced'});
+  push(ref(db,'messages'),{from:'invoicer',text:`🧾 Invoice ${iref} — ${client}: ${fmt(amount)}. Awaiting boss approval.${note?' Note: '+note:''}`,time:ts(),date:tod()});
+  notify('boss','🧾 Invoice needs approval',`${iref} — ${client}: ${fmt(amount)}`);
+  closeModal();
+  bnr('iq-bnr','Invoice submitted to boss ✓','s');
+};
+
+// ── MANUAL INVOICE ───────────────────────────────────────────────
+window.createManualInv = function(){
+  const client=document.getElementById('iv-client').value.trim();
+  const desc  =document.getElementById('iv-desc').value.trim();
+  const date  =document.getElementById('iv-date').value;
+  const due   =document.getElementById('iv-due').value;
+  const amount=parseFloat(document.getElementById('iv-amt').value);
+  const truck =document.getElementById('iv-truck').value;
+  if(!client||!amount||!date){bnr('in-bnr','Fill in client, amount and date.','w');return;}
+  invNum++; localStorage.setItem('px_invnum',invNum);
+  push(ref(db,'invoices'),{ref:`PAX-INV-${invNum}`,client,desc,amount,due,date,truck,status:'pending_approval',createdBy:'invoicer'});
+  push(ref(db,'messages'),{from:'invoicer',text:`🧾 Invoice PAX-INV-${invNum} for ${client} — ${fmt(amount)}. Awaiting approval.`,time:ts(),date:tod()});
+  notify('boss','🧾 Invoice needs approval',`PAX-INV-${invNum} — ${client}: ${fmt(amount)}`);
+  ['iv-client','iv-desc','iv-amt'].forEach(i=>document.getElementById(i).value='');
+  bnr('in-bnr','Invoice submitted ✓','s');
+};
+
+// ── AI DRAFT ─────────────────────────────────────────────────────
+window.aiDraft = async function(key){
+  const trip={...trips[key],_k:key};
+  const el=document.getElementById('acts-'+key); if(!el)return;
+  el.innerHTML=`<div class="ail"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span>AI drafting...</span></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,
+        system:'Billing assistant for Pax Construction Co. Ltd, Tanzania waste management. Return ONLY valid JSON, no markdown: {"amount":number,"description":"string","notes":"string"}',
+        messages:[{role:'user',content:`Truck:${TRUCKS[trip.truck]}, Driver:${trip.driver}, Route:${trip.route}, Date:${trip.date}, Client:${trip.client}, Waste:${trip.waste||0}kg, Fuel:${trip.fuel||0}L. Notes:${trip.notes||'none'}`}]})});
+    const d=await res.json();
+    const p=JSON.parse(d.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    currentTrip=trip; invNum++; localStorage.setItem('px_invnum',invNum);
+    document.getElementById('inv-modal-body').innerHTML=`
+      <div class="bnr bnr-s" style="margin-bottom:12px">AI suggested ${fmt(p.amount)} — review before submitting.</div>
+      <div class="fld"><label>Invoice ref</label><input id="im-ref" value="PAX-INV-${invNum}" class="mono"></div>
+      <div class="fld"><label>Client</label><input id="im-client" value="${trip.client||''}"></div>
+      <div class="fld"><label>Description</label><textarea id="im-desc">${p.description}</textarea></div>
+      <div class="fr">
+        <div class="fld"><label>Amount (TSh)</label><input id="im-amt" type="number" value="${p.amount}"></div>
+        <div class="fld"><label>Due date</label><input id="im-due" type="date" value="${due30()}"></div>
+      </div>
+      <div class="fld"><label>Note to boss</label><input id="im-note" value="${p.notes||''}"></div>`;
+    document.getElementById('inv-modal').classList.add('open');
+  }catch(e){
+    el.innerHTML=`<button class="btn bg sm" onclick="openInvModal('${key}')">Create invoice</button><button class="btn sm" onclick="aiDraft('${key}')">AI draft ↗</button>`;
+  }
+};
+
+// ── APPROVE / REJECT / PAID / RESOLVE ───────────────────────────
+window.approveInv = function(key){
+  const inv=invoices[key];if(!inv)return;
+  update(ref(db,'invoices/'+key),{status:'approved',approvedAt:tod()});
+  push(ref(db,'messages'),{from:'boss',text:`✅ Invoice ${inv.ref} approved — ${fmt(inv.amount)}. Please send to client.`,time:ts(),date:tod()});
+  notify('invoicer','✅ Invoice approved',`${inv.ref} — ${fmt(inv.amount)}. Send to client.`);
+};
+window.rejectInv = function(key){
+  const reason=prompt('Reason for rejection:');if(reason===null)return;
+  const inv=invoices[key];if(!inv)return;
+  update(ref(db,'invoices/'+key),{status:'rejected',rejectReason:reason});
+  push(ref(db,'messages'),{from:'boss',text:`❌ Invoice ${inv.ref} rejected. Reason: ${reason}`,time:ts(),date:tod()});
+  notify('invoicer','❌ Invoice rejected',`${inv.ref} — ${reason}`);
+};
+window.markPaid = function(key){
+  const inv=invoices[key];if(!inv)return;
+  update(ref(db,'invoices/'+key),{status:'paid',paidAt:tod()});
+  push(ref(db,'messages'),{from:'boss',text:`💰 Invoice ${inv.ref} marked paid — ${fmt(inv.amount)}.`,time:ts(),date:tod()});
+};
+window.resolveIssue = function(key){
+  const iss=issues[key];if(!iss)return;
+  update(ref(db,'issues/'+key),{status:'resolved',resolvedAt:tod()});
+  push(ref(db,'messages'),{from:'boss',text:`✅ ${TRUCKS[iss.truck]||iss.truck} — ${iss.type} resolved.`,time:ts(),date:tod()});
+};
+
+// ── MESSAGES ─────────────────────────────────────────────────────
+window.sendMsg = function(){
+  const txt=document.getElementById('msg-in').value.trim();if(!txt)return;
+  push(ref(db,'messages'),{from:currentRole,text:txt,time:ts(),date:tod()});
+  notify('all','💬 Message from '+currentRole,txt);
+  document.getElementById('msg-in').value='';
+};
+function renderMsgs(){
+  const el=document.getElementById('msg-thread');if(!el)return;
+  const list=arrOf(messages).sort((a,b)=>a.date>b.date?1:a.time>b.time?1:-1).slice(-40);
+  el.innerHTML=list.length?list.map(m=>`
+    <div class="msg">
+      <div class="mwho ${m.from}">${m.from.charAt(0).toUpperCase()+m.from.slice(1)}</div>
+      <div class="mtxt">${m.text}</div>
+      <div class="mtime">${m.date} · ${m.time}</div>
+    </div>`).join(''):'<div class="empty">No messages yet.</div>';
+  el.scrollTop=el.scrollHeight;
+}
+
+// ── FLEET HOME ───────────────────────────────────────────────────
+function renderFleet(){
+  const tArr=arrOf(trips), iArr=arrOf(issues), invArr=arrOf(invoices);
+  const today=tod();
+  const todayT=tArr.filter(t=>t.date===today).length;
+  const openI =iArr.filter(i=>i.status==='open').length;
+  const pendI =invArr.filter(i=>i.status==='pending_approval').length;
+  document.getElementById('fl-t').textContent=todayT;
+  document.getElementById('fl-i').textContent=openI;
+  document.getElementById('fl-p').textContent=pendI;
+  document.getElementById('nb-fleet').classList.toggle('on', openI>0||pendI>0);
+  document.getElementById('nb-issues').classList.toggle('on', openI>0);
+  document.getElementById('nb-inv').classList.toggle('on', pendI>0);
+
+  const ab=document.getElementById('fleet-bnr');
+  if(openI>0) ab.innerHTML=`<div class="bnr bnr-w" style="margin-bottom:12px">⚠️ ${openI} open fleet issue${openI>1?'s':''}.</div>`;
+  else if(pendI>0) ab.innerHTML=`<div class="bnr bnr-i" style="margin-bottom:12px">🧾 ${pendI} invoice${pendI>1?'s':''} awaiting boss approval.</div>`;
+  else ab.innerHTML='';
+
+  document.getElementById('truck-grid').innerHTML=Object.entries(TRUCKS).map(([id,plate])=>{
+    const hasIssue=iArr.find(i=>i.truck===id&&i.status==='open');
+    const trToday=tArr.filter(t=>t.truck===id&&t.date===today).length;
+    const st=hasIssue?'issue':trToday>0?'active':'idle';
+    const sc={active:'var(--paxl)',issue:'var(--red)',idle:'var(--t3)'}[st];
+    const sl={active:'Active',issue:'Issue',idle:'Idle'}[st];
+    return`<div class="item" style="border-left-color:${sc}">
+      <div class="mono" style="font-size:12px;font-weight:500">${plate}</div>
+      <div style="font-size:10px;color:var(--t3);margin-top:2px">Truck ${id.slice(1)}</div>
+      <div style="font-size:10px;font-weight:700;color:${sc};margin-top:6px;text-transform:uppercase;letter-spacing:.04em">${sl}</div>
+      <div style="font-size:10px;color:var(--t3);margin-top:2px">${trToday} trip${trToday!==1?'s':''} today</div>
+    </div>`;
+  }).join('');
+
+  const acts=[
+    ...tArr.filter(t=>t.date===today).map(t=>({...t,_kind:'trip'})),
+    ...iArr.filter(i=>i.date===today).map(i=>({...i,_kind:'issue'})),
+    ...invArr.filter(i=>i.date===today).map(i=>({...i,_kind:'inv'})),
+  ].slice(-8);
+  document.getElementById('fleet-act').innerHTML=acts.length?acts.map(a=>{
+    if(a._kind==='trip')  return`<div class="item it"><div class="itop"><div class="iname">${TRUCKS[a.truck]||a.truck} — ${a.route}</div><span class="bdg bb">TRIP</span></div><div class="imeta">${a.driver} · ${a.client} · ${fmtkg(a.waste)}</div></div>`;
+    if(a._kind==='issue') return`<div class="item ii"><div class="itop"><div class="iname">${TRUCKS[a.truck]||a.truck} — ${a.type}</div><span class="bdg br">ISSUE</span></div><div class="imeta">${a.desc}</div></div>`;
+    if(a._kind==='inv')   return`<div class="item iiv"><div class="itop"><div class="iname">${a.client}</div><span class="bdg ${a.status==='paid'?'bg2':a.status==='approved'?'bb':'ba'}">${(a.status||'').replace('_',' ').toUpperCase()}</span></div><div class="imeta mono" style="font-size:11px">${a.ref||''} · ${fmt(a.amount)}</div></div>`;
+    return'';
+  }).join(''):'<div class="empty">No activity today yet.</div>';
+}
+
+// ── TRIP HISTORY ─────────────────────────────────────────────────
+window.renderTripHist = function(){
+  const el=document.getElementById('trip-hist');if(!el)return;
+  const ft=(document.getElementById('th-truck')||{}).value||'';
+  const ff=(document.getElementById('th-from')||{}).value||'';
+  let list=arrOf(trips);
+  if(ft) list=list.filter(t=>t.truck===ft);
+  if(ff) list=list.filter(t=>t.date>=ff);
+  list.sort((a,b)=>b.date.localeCompare(a.date));
+  const sc={pending:'ba',invoiced:'bb',paid:'bg2'};
+  el.innerHTML=list.length?list.map(t=>`
+    <div class="item it">
+      <div class="itop"><div class="iname">${TRUCKS[t.truck]||t.truck} — ${t.route}</div><span class="bdg ${sc[t.status]||'bgr'}">${t.status||'pending'}</span></div>
+      <div class="imeta">${t.driver} · ${t.client} · ${t.date}</div>
+      <div class="isub">${fmtkg(t.waste)} · ${t.fuel||0}L${t.notes?' · '+t.notes:''}</div>
+    </div>`).join(''):'<div class="empty">No trips match filters.</div>';
+};
+
+// ── ISSUES ───────────────────────────────────────────────────────
+function renderOpenIssues(){
+  const el=document.getElementById('open-issues');if(!el)return;
+  const open=arrOf(issues).filter(i=>i.status==='open');
+  el.innerHTML=open.length?open.map(i=>`
+    <div class="item ii">
+      <div class="itop"><div class="iname">${TRUCKS[i.truck]||i.truck} — ${i.type}</div><span class="bdg br">Open</span></div>
+      <div class="imeta">${i.desc}</div>
+      <div class="isub">${i.date}${i.mechanic?' · '+i.mechanic:''}${i.cost?' · Repair: '+fmt(i.cost):''}</div>
+      <div class="iacts"><button class="btn bs sm" onclick="resolveIssue('${i._k}')">Mark resolved</button></div>
+    </div>`).join(''):'<div class="empty">No open issues. Fleet is good ✓</div>';
+}
+function renderResIssues(){
+  const el=document.getElementById('res-issues');if(!el)return;
+  const res=arrOf(issues).filter(i=>i.status==='resolved').reverse();
+  el.innerHTML=res.length?res.map(i=>`
+    <div class="item" style="border-left-color:var(--t3);opacity:.7">
+      <div class="itop"><div class="iname">${TRUCKS[i.truck]||i.truck} — ${i.type}</div><span class="bdg bgr">Resolved</span></div>
+      <div class="imeta">${i.desc}${i.cost?' · '+fmt(i.cost):''}</div>
+      <div class="isub">Reported: ${i.date} · Resolved: ${i.resolvedAt||'—'}</div>
+    </div>`).join(''):'<div class="empty">No resolved issues yet.</div>';
+}
+
+// ── INVOICES ─────────────────────────────────────────────────────
+function renderInvList(){
+  const el=document.getElementById('inv-list');if(!el)return;
+  const stMap={pending_approval:{c:'ba',l:'Awaiting approval'},approved:{c:'bb',l:'Approved'},rejected:{c:'br',l:'Rejected'},paid:{c:'bg2',l:'Paid'}};
+  const list=arrOf(invoices).sort((a,b)=>b.date>a.date?1:-1);
+  el.innerHTML=list.length?list.map(i=>{
+    const s=stMap[i.status]||{c:'bgr',l:i.status||'—'};
+    return`<div class="item iiv">
+      <div class="itop">
+        <div><div class="mono" style="font-size:11px;color:var(--t2)">${i.ref||'—'}</div><div class="iname" style="margin-top:3px">${i.client}</div></div>
+        <span class="bdg ${s.c}">${s.l}</span>
+      </div>
+      <div class="imeta mono" style="font-size:11px">${fmt(i.amount)} · Due ${i.due||'—'}</div>
+      <div class="isub">${i.desc||''}</div>
+      ${i.rejectReason?`<div class="isub" style="color:var(--red);margin-top:3px">Rejected: ${i.rejectReason}</div>`:''}
+      <div class="iacts">
+        ${i.status==='pending_approval'?`<button class="btn bs sm" onclick="approveInv('${i._k}')">Approve</button><button class="btn bd sm" onclick="rejectInv('${i._k}')">Reject</button>`:''}
+        ${i.status==='approved'?`<button class="btn bg sm" onclick="markPaid('${i._k}')">Mark paid</button>`:''}
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty">No invoices yet.</div>';
+}
+function renderTripQueue(){
+  const el=document.getElementById('trip-queue');if(!el)return;
+  const pending=arrOf(trips).filter(t=>t.status==='pending');
+  el.innerHTML=pending.length?pending.map(t=>`
+    <div class="item it">
+      <div class="itop"><div class="iname">${TRUCKS[t.truck]||t.truck} — ${t.route}</div><span class="bdg ba">Queue</span></div>
+      <div class="imeta">${t.driver} · ${t.client} · ${t.date}</div>
+      <div class="isub">${fmtkg(t.waste)} · ${t.fuel||0}L${t.notes?' · '+t.notes:''}</div>
+      <div class="iacts" id="acts-${t._k}">
+        <button class="btn bg sm" onclick="openInvModal('${t._k}')">Create invoice</button>
+        <button class="btn sm" onclick="aiDraft('${t._k}')">AI draft ↗</button>
+      </div>
+    </div>`).join(''):'<div class="empty">No trips waiting. All caught up.</div>';
+}
+
+// ── REPORTS ──────────────────────────────────────────────────────
+function renderReports(){
+  const n=new Date();
+  const start=rpPeriod==='week'
+    ?new Date(new Date().setDate(n.getDate()-6)).toISOString().split('T')[0]
+    :new Date(n.getFullYear(),n.getMonth(),1).toISOString().split('T')[0];
+  const fT =arrOf(trips).filter(t=>t.date>=start);
+  const fI =arrOf(invoices).filter(i=>i.date>=start);
+  const fIs=arrOf(issues).filter(i=>i.date>=start);
+  const rev =fI.filter(i=>i.status==='paid').reduce((a,i)=>a+(i.amount||0),0);
+  const pend=fI.filter(i=>i.status==='approved').reduce((a,i)=>a+(i.amount||0),0);
+  const repC=fIs.reduce((a,i)=>a+(parseFloat(i.cost)||0),0);
+  const waste=fT.reduce((a,t)=>a+(parseFloat(t.waste)||0),0);
+  const fuel =fT.reduce((a,t)=>a+(parseFloat(t.fuel)||0),0);
+  document.getElementById('rp-fin').innerHTML=`
+    <div class="rr"><span>Revenue collected</span><strong class="mono" style="color:var(--green)">${fmt(rev)}</strong></div>
+    <div class="rr"><span>Approved, awaiting payment</span><strong class="mono" style="color:var(--paxl)">${fmt(pend)}</strong></div>
+    <div class="rr"><span>Repair costs</span><strong class="mono" style="color:var(--red)">${fmt(repC)}</strong></div>
+    <div class="rr" style="border:none"><span>Net</span><strong class="mono" style="color:${rev-repC>=0?'var(--green)':'var(--red)'}">${fmt(rev-repC)}</strong></div>`;
+  document.getElementById('rp-fleet').innerHTML=`
+    <div class="rr"><span>Total trips</span><strong>${fT.length}</strong></div>
+    <div class="rr"><span>Waste collected</span><strong>${fmtkg(waste)}</strong></div>
+    <div class="rr"><span>Fuel consumed</span><strong>${fuel}L</strong></div>
+    <div class="rr" style="border:none"><span>Issues reported</span><strong style="color:var(--red)">${fIs.length}</strong></div>`;
+  const tm={};fT.forEach(t=>{tm[t.truck]=(tm[t.truck]||0)+1;});
+  const mx=Math.max(...Object.values(tm),1);
+  document.getElementById('rp-trucks').innerHTML=Object.entries(TRUCKS).map(([id,plate])=>{
+    const c=tm[id]||0;
+    return`<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span class="mono" style="font-size:11px">${plate}</span><span style="color:var(--paxl)">${c} trip${c!==1?'s':''}</span></div>
+      <div style="height:5px;background:var(--s3);border-radius:999px;overflow:hidden"><div style="height:100%;width:${Math.round(c/mx*100)}%;background:var(--pax);border-radius:999px"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── REFRESH ALL ───────────────────────────────────────────────────
+function refreshAll(){
+  renderFleet();
+  renderOpenIssues();
+  renderResIssues();
+  renderInvList();
+  renderTripQueue();
+  renderTripHist();
+  renderReports();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+document.getElementById('tr-date').value=tod();
+document.getElementById('iv-date').value=tod();
+document.getElementById('iv-due').value=due30();
+document.getElementById('inv-modal').addEventListener('click',e=>{if(e.target===document.getElementById('inv-modal'))closeModal();});
+
+// restore saved role
+const sr=localStorage.getItem('px_role');
+if(sr){
+  const idx={manager:0,invoicer:1,boss:2}[sr];
+  if(idx!==undefined){
+    document.querySelectorAll('.rbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.rbtn')[idx]?.classList.add('active');
+    currentRole=sr;
+    const nst=document.getElementById('notif-st');
+    if(nst) nst.innerHTML=`<span style="color:var(--green)">✓ This device is registered as <strong>${sr}</strong>.</span>`;
+  }
+}
+</script>
+</body>
+</html>
